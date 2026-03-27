@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Pagamento;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class PagamentoController extends Controller
 {
     public function index()
     {
         $pagamentos = Pagamento::with('pedido.cliente')->orderByDesc('data_pagamento')->paginate(15);
-        return view('pagamentos.index', compact('pagamentos'));
+        return Inertia::render('Pagamentos/Index', ['pagamentos' => $pagamentos]);
     }
 
     public function create()
@@ -20,7 +21,12 @@ class PagamentoController extends Controller
             ->whereIn('status', ['pendente', 'confirmado'])
             ->orderByDesc('created_at')
             ->get();
-        return view('pagamentos.create', compact('pedidos'));
+        return Inertia::render('Pagamentos/Create', [
+            'pedidos'      => $pedidos,
+            'tiposLabels'  => Pagamento::tiposLabels(),
+            'formasLabels' => Pagamento::formasLabels(),
+            'pedidoId'     => request('pedido_id'),
+        ]);
     }
 
     public function store(Request $request)
@@ -55,7 +61,11 @@ class PagamentoController extends Controller
     public function edit(Pagamento $pagamento)
     {
         $pagamento->load('pedido.cliente');
-        return view('pagamentos.edit', compact('pagamento'));
+        return Inertia::render('Pagamentos/Edit', [
+            'pagamento'    => $pagamento,
+            'tiposLabels'  => Pagamento::tiposLabels(),
+            'formasLabels' => Pagamento::formasLabels(),
+        ]);
     }
 
     public function update(Request $request, Pagamento $pagamento)

@@ -25,6 +25,8 @@ class Pedido extends Model
         'desconto'    => 'decimal:2',
     ];
 
+    protected $appends = ['valor_final', 'saldo', 'total_pago'];
+
     public function cliente()
     {
         return $this->belongsTo(Cliente::class, 'cliente_id');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pedido;
 use App\Models\Cliente;
 use App\Models\Pagamento;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -27,16 +28,17 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        return view('dashboard', compact(
-            'totalPedidos',
-            'pedidosPendentes',
-            'pedidosEntregues',
-            'totalClientes',
-            'totalReceitas',
-            'totalVendas',
-            'saldoAberto',
-            'pedidosRecentes',
-            'pedidosPorStatus'
-        ));
+        return Inertia::render('Dashboard', [
+            'totalPedidos'     => $totalPedidos,
+            'pedidosPendentes' => $pedidosPendentes,
+            'pedidosEntregues' => $pedidosEntregues,
+            'totalClientes'    => $totalClientes,
+            'totalReceitas'    => (float) $totalReceitas,
+            'totalVendas'      => (float) $totalVendas,
+            'saldoAberto'      => (float) $saldoAberto,
+            'pedidosRecentes'  => $pedidosRecentes,
+            'pedidosPorStatus' => $pedidosPorStatus,
+        ]);
     }
 }
+

@@ -9,6 +9,7 @@ use App\Models\Pagamento;
 use App\Models\Entrega;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class PedidoController extends Controller
 {
@@ -73,7 +74,10 @@ class PedidoController extends Controller
 
         $pedidos = $query->paginate(15)->withQueryString();
 
-        return view('pedidos.index', compact('pedidos'));
+        return Inertia::render('Pedidos/Index', [
+            'pedidos' => $pedidos,
+            'filters' => $request->only(['status', 'busca']),
+        ]);
     }
 
     public function create()
@@ -82,7 +86,11 @@ class PedidoController extends Controller
         $adicionalCasca = self::ADICIONAL_CASCA;
         $sabores = self::SABORES;
 
-        return view('pedidos.create', compact('precoBase', 'adicionalCasca', 'sabores'));
+        return Inertia::render('Pedidos/Create', [
+            'precoBase'      => self::PRECO_BASE,
+            'adicionalCasca' => self::ADICIONAL_CASCA,
+            'sabores'        => self::SABORES,
+        ]);
     }
 
     public function store(Request $request)
@@ -203,13 +211,13 @@ class PedidoController extends Controller
     public function show(Pedido $pedido)
     {
         $pedido->load(['cliente', 'itens', 'pagamentos', 'entrega']);
-        return view('pedidos.show', compact('pedido'));
+        return Inertia::render('Pedidos/Show', ['pedido' => $pedido]);
     }
 
     public function edit(Pedido $pedido)
     {
         $pedido->load(['itens', 'entrega']);
-        return view('pedidos.edit', compact('pedido'));
+        return Inertia::render('Pedidos/Edit', ['pedido' => $pedido]);
     }
 
     public function update(Request $request, Pedido $pedido)

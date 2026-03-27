@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Entrega;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class EntregaController extends Controller
 {
@@ -17,7 +18,10 @@ class EntregaController extends Controller
         }
 
         $entregas = $query->paginate(15)->withQueryString();
-        return view('entregas.index', compact('entregas'));
+        return Inertia::render('Entregas/Index', [
+            'entregas' => $entregas,
+            'filters'  => $request->only(['status']),
+        ]);
     }
 
     public function create()
@@ -26,7 +30,10 @@ class EntregaController extends Controller
             ->where('tem_entrega', false)
             ->whereIn('status', ['pendente', 'confirmado'])
             ->get();
-        return view('entregas.create', compact('pedidos'));
+        return Inertia::render('Entregas/Create', [
+            'pedidos'   => $pedidos,
+            'pedidoId'  => request('pedido_id'),
+        ]);
     }
 
     public function store(Request $request)
@@ -53,13 +60,16 @@ class EntregaController extends Controller
     public function show(Entrega $entrega)
     {
         $entrega->load('pedido.cliente');
-        return view('entregas.show', compact('entrega'));
+        return Inertia::render('Entregas/Show', ['entrega' => $entrega]);
     }
 
     public function edit(Entrega $entrega)
     {
         $entrega->load('pedido.cliente');
-        return view('entregas.edit', compact('entrega'));
+        return Inertia::render('Entregas/Edit', [
+            'entrega'      => $entrega,
+            'statusLabels' => Entrega::statusLabels(),
+        ]);
     }
 
     public function update(Request $request, Entrega $entrega)

@@ -42,6 +42,8 @@ class ItemPedido extends Model
         'subtotal' => 'decimal:2',
     ];
 
+    protected $appends = ['descricao'];
+
     public function pedido()
     {
         return $this->belongsTo(Pedido::class, 'pedido_id');
