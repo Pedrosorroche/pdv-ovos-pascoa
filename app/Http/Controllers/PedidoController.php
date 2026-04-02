@@ -7,6 +7,7 @@ use App\Models\Cliente;
 use App\Models\ItemPedido;
 use App\Models\Pagamento;
 use App\Models\Entrega;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -212,6 +213,44 @@ class PedidoController extends Controller
     {
         $pedido->load(['cliente', 'itens', 'pagamentos', 'entrega']);
         return Inertia::render('Pedidos/Show', ['pedido' => $pedido]);
+    }
+
+    public function pdf(Pedido $pedido)
+    {
+        $pedido->load(['cliente', 'itens', 'pagamentos', 'entrega']);
+
+        $pagamentos = $pedido->pagamentos->sortBy('data_pagamento');
+        $valorFinal = (float) $pedido->valor_final;
+        $totalPago = (float) $pedido->total_pago;
+        $saldo = max(0, $valorFinal - $totalPago);
+
+        $pdf = Pdf::loadView('pedidos.pdf', [
+            'pedido' => $pedido,
+            'pagamentos' => $pagamentos,
+            'valorFinal' => $valorFinal,
+            'totalPago' => $totalPago,
+            'saldo' => $saldo,
+        ])->setPaper('a4');
+
+        return $pdf->download("pedido-{$pedido->id}.pdf");
+    }
+
+    public function pdfWhatsapp(Pedido $pedido)
+    {
+        $pedido->load(['itens', 'pagamentos', 'entrega']);
+
+        $valorFinal = (float) $pedido->valor_final;
+        $totalPago  = (float) $pedido->total_pago;
+        $saldo      = max(0, $valorFinal - $totalPago);
+
+        $pdf = Pdf::loadView('pedidos.pdf-whatsapp', [
+            'pedido'     => $pedido,
+            'valorFinal' => $valorFinal,
+            'totalPago'  => $totalPago,
+            'saldo'      => $saldo,
+        ])->setPaper('a4');
+
+        return $pdf->download("pedido-{$pedido->id}-resumo.pdf");
     }
 
     public function edit(Pedido $pedido)

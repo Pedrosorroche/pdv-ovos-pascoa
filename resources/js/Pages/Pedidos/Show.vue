@@ -7,6 +7,18 @@
         <p class="text-muted mb-0 small">{{ pedido.cliente_nome }} · {{ dtBr(pedido.created_at) }}</p>
       </div>
       <div class="d-flex gap-2 flex-wrap">
+        <a :href="route('pedidos.pdf-whatsapp', pedido.id)"
+           class="btn btn-success rounded-pill px-3"
+           target="_blank"
+           rel="noopener noreferrer">
+          <i class="bi bi-whatsapp me-1"></i> Resumo para WhatsApp
+        </a>
+        <a :href="route('pedidos.pdf', pedido.id)"
+           class="btn btn-outline-secondary rounded-pill px-3"
+           target="_blank"
+           rel="noopener noreferrer">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Proposta Completa
+        </a>
         <Link :href="route('pagamentos.create', { pedido_id: pedido.id })"
               class="btn btn-success rounded-pill px-3">
           <i class="bi bi-cash-coin me-1"></i> Registrar Pagamento

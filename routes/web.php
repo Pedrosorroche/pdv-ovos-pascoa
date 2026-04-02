@@ -18,6 +18,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('clientes', ClienteController::class);
+    Route::get('pedidos/{pedido}/pdf', [PedidoController::class, 'pdf'])->name('pedidos.pdf');
+    Route::get('pedidos/{pedido}/pdf-whatsapp', [PedidoController::class, 'pdfWhatsapp'])->name('pedidos.pdf-whatsapp');
     Route::resource('pedidos', PedidoController::class);
     Route::resource('pagamentos', PagamentoController::class);
     Route::resource('entregas', EntregaController::class);
