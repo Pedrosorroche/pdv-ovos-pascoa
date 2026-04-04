@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pedido;
 use App\Models\Cliente;
 use App\Models\ItemPedido;
+use App\Models\OpcaoOvo;
 use App\Models\Pagamento;
 use App\Models\Entrega;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -14,46 +15,16 @@ use Inertia\Inertia;
 
 class PedidoController extends Controller
 {
-    public const PRECO_BASE = [
-        'P' => 69.00,
-        'M' => 89.00,
-    ];
-
-    public const ADICIONAL_CASCA = [
-        'normal'  => 0.00,
-        'trufada' => 8.00,
-    ];
-
-    public const SABORES = [
-        'classico' => [
-            'label'     => 'Clássicos',
-            'adicional' => 0.00,
-            'itens'     => ['Brigadeiro Belga', 'Ninho', 'Prestígio', 'Doce de Leite', 'Paçoca'],
-        ],
-        'premium' => [
-            'label'     => 'Premium',
-            'adicional' => 8.00,
-            'itens'     => ['Brigadeiro c/ Morango', 'Brigadeiro c/ Uva', 'Ninho c/ Morango', 'Ninho c/ Uva', 'Nutella c/ Ninho', 'Kit Kat'],
-        ],
-        'ultra' => [
-            'label'     => 'Ultra',
-            'adicional' => 14.00,
-            'itens'     => ['Ferrero Rocher', 'Rafaello', 'Kinder Bueno', 'Pistache'],
-        ],
-    ];
-
+    /**
+     * Calcula o preço unitário consultando as opções salvas no banco.
+     */
     public static function calcPrecoUnitario(string $tamanho, string $tipoCasca, string $saborRecheio): float
     {
-        $base = self::PRECO_BASE[$tamanho] ?? 0;
-        $addCasca = self::ADICIONAL_CASCA[$tipoCasca] ?? 0;
-        $addSabor = 0;
+        $opcoes = OpcaoOvo::where('ativo', true)->get();
 
-        foreach (self::SABORES as $tier) {
-            if (in_array($saborRecheio, $tier['itens'])) {
-                $addSabor = $tier['adicional'];
-                break;
-            }
-        }
+        $base     = (float) ($opcoes->where('tipo', 'tamanho')->where('codigo', $tamanho)->first()?->preco_base ?? 0);
+        $addCasca = (float) ($opcoes->where('tipo', 'casca')->where('codigo', $tipoCasca)->first()?->preco_adicional ?? 0);
+        $addSabor = (float) ($opcoes->where('tipo', 'sabor')->where('label', $saborRecheio)->first()?->preco_adicional ?? 0);
 
         return $base + $addCasca + $addSabor;
     }
@@ -65,6 +36,7 @@ class PedidoController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+
         if ($request->filled('busca')) {
             $busca = $request->busca;
             $query->where(function ($q) use ($busca) {
@@ -73,36 +45,71 @@ class PedidoController extends Controller
             });
         }
 
+        // Filtros por características dos itens do pedido
+        if ($request->filled('tamanho')) {
+            $query->whereHas('itens', fn($q) => $q->where('tamanho', $request->tamanho));
+        }
+
+        if ($request->filled('tipo_chocolate')) {
+            $query->whereHas('itens', fn($q) => $q->where('tipo_chocolate', $request->tipo_chocolate));
+        }
+
+        if ($request->filled('tipo_casca')) {
+            $query->whereHas('itens', fn($q) => $q->where('tipo_casca', $request->tipo_casca));
+        }
+
+        if ($request->filled('sabor_recheio')) {
+            $query->whereHas('itens', fn($q) => $q->where('sabor_recheio', 'like', '%' . $request->sabor_recheio . '%'));
+        }
+
+        if ($request->filled('tem_entrega')) {
+            $query->where('tem_entrega', $request->boolean('tem_entrega'));
+        }
+
         $pedidos = $query->paginate(15)->withQueryString();
 
+        // Opções para os filtros do Index
+        $opcoes = OpcaoOvo::where('ativo', true)->orderBy('ordem')->get();
+        $opcoesParaFiltro = [
+            'tamanhos'   => $opcoes->where('tipo', 'tamanho')->values(),
+            'chocolates' => $opcoes->where('tipo', 'chocolate')->values(),
+            'cascas'     => $opcoes->where('tipo', 'casca')->values(),
+            'sabores'    => $opcoes->where('tipo', 'sabor')->pluck('label')->values(),
+        ];
+
         return Inertia::render('Pedidos/Index', [
-            'pedidos' => $pedidos,
-            'filters' => $request->only(['status', 'busca']),
+            'pedidos'        => $pedidos,
+            'filters'        => $request->only(['status', 'busca', 'tamanho', 'tipo_chocolate', 'tipo_casca', 'sabor_recheio', 'tem_entrega']),
+            'opcoesParaFiltro' => $opcoesParaFiltro,
         ]);
     }
 
     public function create()
     {
-        $precoBase = self::PRECO_BASE;
-        $adicionalCasca = self::ADICIONAL_CASCA;
-        $sabores = self::SABORES;
+        $cfg = OpcaoOvo::paraConfigurador();
 
         return Inertia::render('Pedidos/Create', [
-            'precoBase'      => self::PRECO_BASE,
-            'adicionalCasca' => self::ADICIONAL_CASCA,
-            'sabores'        => self::SABORES,
+            'tamanhos'   => $cfg['tamanhos'],
+            'chocolates' => $cfg['chocolates'],
+            'cascas'     => $cfg['cascas'],
+            'sabores'    => $cfg['sabores'],
         ]);
     }
 
     public function store(Request $request)
     {
+        $opcoes = OpcaoOvo::where('ativo', true)->get();
+        $tamanhosCodigos  = $opcoes->where('tipo', 'tamanho')->pluck('codigo')->toArray();
+        $chocolateCodigos = $opcoes->where('tipo', 'chocolate')->pluck('codigo')->toArray();
+        $cascaCodigos     = $opcoes->where('tipo', 'casca')->pluck('codigo')->toArray();
+
         $request->validate([
             'cliente_nome'           => 'required|string|max:255',
             'cliente_telefone'       => 'nullable|string|max:20',
             'itens'                  => 'required|array|min:1',
-            'itens.*.tamanho'        => 'required|in:P,M',
-            'itens.*.tipo_chocolate' => 'required|in:ao_leite,meio_amargo,branco',
-            'itens.*.tipo_casca'     => 'required|in:normal,trufada',
+            'itens.*.tamanho'        => ['required', 'in:' . implode(',', $tamanhosCodigos)],
+            'itens.*.tipo_chocolate' => ['required', 'in:' . implode(',', $chocolateCodigos)],
+            'itens.*.tipo_casca'     => ['required', 'in:' . implode(',', $cascaCodigos)],
             'itens.*.sabor_recheio'  => 'required|string|max:100',
             'itens.*.quantidade'     => 'required|integer|min:1',
             'desconto'               => 'nullable|numeric|min:0',
@@ -256,7 +263,14 @@ class PedidoController extends Controller
     public function edit(Pedido $pedido)
     {
         $pedido->load(['itens', 'entrega']);
-        return Inertia::render('Pedidos/Edit', ['pedido' => $pedido]);
+        $cfg = OpcaoOvo::paraConfigurador();
+        return Inertia::render('Pedidos/Edit', [
+            'pedido'     => $pedido,
+            'tamanhos'   => $cfg['tamanhos'],
+            'chocolates' => $cfg['chocolates'],
+            'cascas'     => $cfg['cascas'],
+            'sabores'    => $cfg['sabores'],
+        ]);
     }
 
     public function update(Request $request, Pedido $pedido)

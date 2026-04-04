@@ -69,6 +69,14 @@
             <i class="bi bi-truck"></i> Entregas
           </Link>
         </li>
+        <li class="nav-item mt-2">
+          <div class="px-3 py-1" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.45);font-weight:600">Configurações</div>
+        </li>
+        <li class="nav-item">
+          <Link :href="route('ovos-config.index')" class="nav-link" :class="{ active: isActive('ovos-config.') }">
+            <i class="bi bi-sliders"></i> Tipos de Ovo
+          </Link>
+        </li>
       </ul>
 
       <div class="sidebar-footer">

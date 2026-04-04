@@ -13,28 +13,79 @@
     <!-- Filtros -->
     <div class="card mb-4">
       <div class="card-body py-3">
-        <form @submit.prevent="applyFilters" class="row g-2 align-items-end">
-          <div class="col-md-5">
-            <label class="form-label small fw-bold mb-1">Buscar</label>
-            <input v-model="search.busca" type="text" class="form-control" placeholder="Nome do cliente...">
+        <form @submit.prevent="applyFilters">
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold mb-1">Buscar cliente</label>
+              <input v-model="search.busca" type="text" class="form-control" placeholder="Nome do cliente...">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold mb-1">Status</label>
+              <select v-model="search.status" class="form-select">
+                <option value="">Todos os status</option>
+                <option value="pendente">Pendente</option>
+                <option value="confirmado">Confirmado</option>
+                <option value="entregue">Entregue</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold mb-1">Entrega</label>
+              <select v-model="search.tem_entrega" class="form-select">
+                <option value="">Todas</option>
+                <option value="1">Com entrega</option>
+                <option value="0">Retirada</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button type="submit" class="btn btn-primary rounded-pill flex-fill">
+                <i class="bi bi-search me-1"></i> Filtrar
+              </button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill" @click="clearFilters">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
           </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold mb-1">Status</label>
-            <select v-model="search.status" class="form-select">
-              <option value="">Todos os status</option>
-              <option value="pendente">Pendente</option>
-              <option value="confirmado">Confirmado</option>
-              <option value="entregue">Entregue</option>
-              <option value="cancelado">Cancelado</option>
-            </select>
-          </div>
-          <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary rounded-pill flex-fill">
-              <i class="bi bi-search me-1"></i> Filtrar
-            </button>
-            <Link :href="route('pedidos.index')" class="btn btn-outline-secondary rounded-pill">
-              <i class="bi bi-x-lg"></i>
-            </Link>
+
+          <!-- Filtros de produto -->
+          <div class="row g-2 align-items-end pt-2 border-top">
+            <div class="col-12 mb-1">
+              <span class="small fw-bold text-muted"><i class="bi bi-funnel me-1"></i>Filtrar por características do ovo:</span>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold mb-1">📏 Tamanho</label>
+              <select v-model="search.tamanho" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                <option v-for="t in opcoesParaFiltro.tamanhos" :key="t.codigo" :value="t.codigo">
+                  {{ t.label }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold mb-1">🍫 Chocolate</label>
+              <select v-model="search.tipo_chocolate" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                <option v-for="c in opcoesParaFiltro.chocolates" :key="c.codigo" :value="c.codigo">
+                  {{ c.label }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold mb-1">🟤 Casca</label>
+              <select v-model="search.tipo_casca" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                <option v-for="c in opcoesParaFiltro.cascas" :key="c.codigo" :value="c.codigo">
+                  {{ c.label }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold mb-1">🍬 Sabor / Recheio</label>
+              <select v-model="search.sabor_recheio" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                <option v-for="s in opcoesParaFiltro.sabores" :key="s" :value="s">{{ s }}</option>
+              </select>
+            </div>
           </div>
         </form>
       </div>
@@ -155,17 +206,31 @@ import { ref, reactive } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 
-const props = defineProps({ pedidos: Object, filters: Object });
+const props = defineProps({ pedidos: Object, filters: Object, opcoesParaFiltro: Object });
 
 const search = reactive({
-  busca: props.filters?.busca || '',
-  status: props.filters?.status || '',
+  busca:          props.filters?.busca || '',
+  status:         props.filters?.status || '',
+  tamanho:        props.filters?.tamanho || '',
+  tipo_chocolate: props.filters?.tipo_chocolate || '',
+  tipo_casca:     props.filters?.tipo_casca || '',
+  sabor_recheio:  props.filters?.sabor_recheio || '',
+  tem_entrega:    props.filters?.tem_entrega ?? '',
 });
 
 const deleteTarget = ref(null);
 
 function applyFilters() {
-  router.get(route('pedidos.index'), search, { preserveState: true, replace: true });
+  // Remove chaves vazias para URL limpa
+  const params = Object.fromEntries(Object.entries(search).filter(([, v]) => v !== ''));
+  router.get(route('pedidos.index'), params, { preserveState: true, replace: true });
+}
+
+function clearFilters() {
+  Object.assign(search, {
+    busca: '', status: '', tamanho: '', tipo_chocolate: '', tipo_casca: '', sabor_recheio: '', tem_entrega: '',
+  });
+  router.get(route('pedidos.index'), {}, { preserveState: true, replace: true });
 }
 
 function confirmDelete(pedido) { deleteTarget.value = pedido; }

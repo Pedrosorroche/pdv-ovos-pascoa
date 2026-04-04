@@ -50,20 +50,12 @@
                   <span class="fw-bold">Tamanho do Ovo</span>
                 </div>
                 <div class="row g-3">
-                  <div class="col-6">
-                    <div class="option-card" :class="{ selected: current.tamanho === 'P' }" @click="current.tamanho = 'P'">
-                      <div v-if="current.tamanho === 'P'" class="check-badge-vue"><i class="bi bi-check"></i></div>
-                      <div class="option-icon">🥚</div>
-                      <div class="option-label">Pequeno (P)</div>
-                      <div class="option-desc">350g — R$ 69,00</div>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="option-card" :class="{ selected: current.tamanho === 'M' }" @click="current.tamanho = 'M'">
-                      <div v-if="current.tamanho === 'M'" class="check-badge-vue"><i class="bi bi-check"></i></div>
-                      <div class="option-icon" style="font-size:2.5rem">🥚</div>
-                      <div class="option-label">Médio (M)</div>
-                      <div class="option-desc">500g — R$ 89,00</div>
+                  <div class="col-6" v-for="t in tamanhos" :key="t.codigo">
+                    <div class="option-card" :class="{ selected: current.tamanho === t.codigo }" @click="current.tamanho = t.codigo; current.tipo_chocolate = ''; current.tipo_casca = ''; current.sabor_recheio = ''">
+                      <div v-if="current.tamanho === t.codigo" class="check-badge-vue"><i class="bi bi-check"></i></div>
+                      <div class="option-icon">{{ t.icone || '🥚' }}</div>
+                      <div class="option-label">{{ t.label }}</div>
+                      <div class="option-desc">{{ t.descricao ? t.descricao + ' — ' : '' }}R$ {{ fmtN(t.preco_base) }}</div>
                     </div>
                   </div>
                 </div>
@@ -77,11 +69,11 @@
                   <span class="fw-bold">Tipo de Chocolate</span>
                 </div>
                 <div class="row g-3">
-                  <div class="col-4" v-for="(label, val) in chocolates" :key="val">
-                    <div class="option-card" :class="{ selected: current.tipo_chocolate === val }" @click="current.tipo_chocolate = val">
-                      <div v-if="current.tipo_chocolate === val" class="check-badge-vue"><i class="bi bi-check"></i></div>
-                      <div class="option-icon">🍫</div>
-                      <div class="option-label">{{ label }}</div>
+                  <div class="col-4" v-for="c in chocolates" :key="c.codigo">
+                    <div class="option-card" :class="{ selected: current.tipo_chocolate === c.codigo }" @click="current.tipo_chocolate = c.codigo; current.tipo_casca = ''; current.sabor_recheio = ''">
+                      <div v-if="current.tipo_chocolate === c.codigo" class="check-badge-vue"><i class="bi bi-check"></i></div>
+                      <div class="option-icon">{{ c.icone || '🍫' }}</div>
+                      <div class="option-label">{{ c.label }}</div>
                     </div>
                   </div>
                 </div>
@@ -95,22 +87,15 @@
                   <span class="fw-bold">Tipo de Casca</span>
                 </div>
                 <div class="row g-3">
-                  <div class="col-6">
-                    <div class="option-card" :class="{ selected: current.tipo_casca === 'normal' }" @click="current.tipo_casca = 'normal'">
-                      <div v-if="current.tipo_casca === 'normal'" class="check-badge-vue"><i class="bi bi-check"></i></div>
-                      <div class="option-icon">🟤</div>
-                      <div class="option-label">Normal</div>
-                      <div class="option-desc">Casca lisa tradicional</div>
-                      <div class="text-success small fw-bold mt-1">Incluso</div>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="option-card" :class="{ selected: current.tipo_casca === 'trufada' }" @click="current.tipo_casca = 'trufada'">
-                      <div v-if="current.tipo_casca === 'trufada'" class="check-badge-vue"><i class="bi bi-check"></i></div>
-                      <div class="option-icon">✨</div>
-                      <div class="option-label">Trufada</div>
-                      <div class="option-desc">Casca com brigadeiro</div>
-                      <div class="text-warning small fw-bold mt-1">+ R$ 8,00</div>
+                  <div v-for="c in cascas" :key="c.codigo"
+                       :class="cascas.length <= 2 ? 'col-6' : 'col-4'">
+                    <div class="option-card" :class="{ selected: current.tipo_casca === c.codigo }" @click="current.tipo_casca = c.codigo; current.sabor_recheio = ''">
+                      <div v-if="current.tipo_casca === c.codigo" class="check-badge-vue"><i class="bi bi-check"></i></div>
+                      <div class="option-icon">{{ c.icone || '🥚' }}</div>
+                      <div class="option-label">{{ c.label }}</div>
+                      <div v-if="c.descricao" class="option-desc">{{ c.descricao }}</div>
+                      <div v-if="c.preco_adicional > 0" class="text-warning small fw-bold mt-1">+ R$ {{ fmtN(c.preco_adicional) }}</div>
+                      <div v-else class="text-success small fw-bold mt-1">Incluso</div>
                     </div>
                   </div>
                 </div>
@@ -185,8 +170,8 @@
               <div v-for="(item, idx) in form.itens" :key="idx"
                    class="d-flex justify-content-between align-items-start mb-2 p-2 rounded" style="background:#f9fafb">
                 <div class="small">
-                  <strong>Ovo {{ item.tamanho === 'P' ? 'Pequeno' : 'Médio' }}</strong> × {{ item.quantidade }}<br>
-                  <span class="text-muted">{{ chocolatesLabel[item.tipo_chocolate] }} · Casca {{ ucfirst(item.tipo_casca) }}</span><br>
+                  <strong>{{ tamanhoLabel(item.tamanho) }}</strong> × {{ item.quantidade }}<br>
+                  <span class="text-muted">{{ chocolateLabel(item.tipo_chocolate) }} · Casca {{ cascaLabel(item.tipo_casca) }}</span><br>
                   <span style="color:var(--primary)">{{ item.sabor_recheio }}</span>
                 </div>
                 <div class="text-end">
@@ -322,13 +307,22 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
-  precoBase: Object,
-  adicionalCasca: Object,
-  sabores: Object,
+  tamanhos:   Array,
+  chocolates: Array,
+  cascas:     Array,
+  sabores:    Object,
 });
 
-const chocolates = { ao_leite: 'Ao Leite', meio_amargo: 'Meio Amargo', branco: 'Branco' };
-const chocolatesLabel = chocolates;
+// Helpers de label dinâmico para o carrinho
+function tamanhoLabel(codigo) {
+  return props.tamanhos?.find(t => t.codigo === codigo)?.label || codigo;
+}
+function chocolateLabel(codigo) {
+  return props.chocolates?.find(c => c.codigo === codigo)?.label || codigo;
+}
+function cascaLabel(codigo) {
+  return props.cascas?.find(c => c.codigo === codigo)?.label || codigo;
+}
 
 // Estado do configurador atual
 const current = ref({
@@ -342,13 +336,17 @@ const current = ref({
 // Preço calculado do item atual
 const precoAtual = computed(() => {
   if (!current.value.tamanho) return 0;
-  const base = props.precoBase[current.value.tamanho] || 0;
-  const addCasca = props.adicionalCasca[current.value.tipo_casca] || 0;
+  const t = props.tamanhos?.find(t => t.codigo === current.value.tamanho);
+  const base = parseFloat(t?.preco_base || 0);
+  const c = props.cascas?.find(c => c.codigo === current.value.tipo_casca);
+  const addCasca = parseFloat(c?.preco_adicional || 0);
   let addSabor = 0;
-  for (const tier of Object.values(props.sabores)) {
-    if (tier.itens.includes(current.value.sabor_recheio)) {
-      addSabor = tier.adicional;
-      break;
+  if (current.value.sabor_recheio && props.sabores) {
+    for (const tier of Object.values(props.sabores)) {
+      if (tier.itens.includes(current.value.sabor_recheio)) {
+        addSabor = parseFloat(tier.adicional || 0);
+        break;
+      }
     }
   }
   return base + addCasca + addSabor;
@@ -405,6 +403,10 @@ function submit() {
 
 function fmt(val) {
   return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function fmtN(val) {
+  return Number(val || 0).toFixed(2).replace('.', ',');
 }
 
 function ucfirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
