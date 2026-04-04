@@ -33,6 +33,13 @@
           <div class="stat-label">Clientes</div>
         </div>
       </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#ec4899,#db2777)">
+          <i class="bi bi-egg-fill stat-icon"></i>
+          <div class="stat-value">{{ totalOvosVendidos }}</div>
+          <div class="stat-label">Ovos Vendidos</div>
+        </div>
+      </div>
     </div>
 
     <!-- Resumo Financeiro -->
@@ -116,6 +123,7 @@ const props = defineProps({
   pedidosPendentes: Number,
   pedidosEntregues: Number,
   totalClientes: Number,
+  totalOvosVendidos: Number,
   totalReceitas: Number,
   totalVendas: Number,
   saldoAberto: Number,
