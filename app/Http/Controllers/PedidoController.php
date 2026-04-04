@@ -107,7 +107,7 @@ class PedidoController extends Controller
             'cliente_nome'           => 'required|string|max:255',
             'cliente_telefone'       => 'nullable|string|max:20',
             'itens'                  => 'required|array|min:1',
-            'itens.*.tamanho'        => ['required', 'in:' . implode(',', $tamanhosCodigos)],
+            'itens.*.tamanho'        => array_filter(['nullable', 'string', 'max:50', $tamanhosCodigos ? 'in:' . implode(',', $tamanhosCodigos) : null]),
             'itens.*.tipo_chocolate' => ['required', 'in:' . implode(',', $chocolateCodigos)],
             'itens.*.tipo_casca'     => ['required', 'in:' . implode(',', $cascaCodigos)],
             'itens.*.sabor_recheio'  => 'required|string|max:100',
