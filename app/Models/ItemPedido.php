@@ -18,6 +18,8 @@ class ItemPedido extends Model
         'quantidade',
         'preco_unitario',
         'subtotal',
+        'produzido',
+        'produzido_em',
     ];
 
     public function getDescricaoAttribute(): string
@@ -39,7 +41,9 @@ class ItemPedido extends Model
 
     protected $casts = [
         'preco_unitario' => 'decimal:2',
-        'subtotal' => 'decimal:2',
+        'subtotal'       => 'decimal:2',
+        'produzido'      => 'boolean',
+        'produzido_em'   => 'datetime',
     ];
 
     protected $appends = ['descricao'];

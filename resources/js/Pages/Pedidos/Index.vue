@@ -246,10 +246,11 @@ function fmt(val) {
 }
 
 const statusMap = {
-  pendente:   { label: 'Pendente',   cls: 'badge-status-pendente' },
-  confirmado: { label: 'Confirmado', cls: 'badge-status-confirmado' },
-  entregue:   { label: 'Entregue',   cls: 'badge-status-entregue' },
-  cancelado:  { label: 'Cancelado',  cls: 'badge-status-cancelado' },
+  pendente:           { label: 'Pendente',           cls: 'badge-status-pendente' },
+  confirmado:         { label: 'Confirmado',         cls: 'badge-status-confirmado' },
+  aguardando_entrega: { label: 'Aguardando Entrega', cls: 'badge-status-aguardando' },
+  entregue:           { label: 'Entregue',           cls: 'badge-status-entregue' },
+  cancelado:          { label: 'Cancelado',          cls: 'badge-status-cancelado' },
 };
 
 function statusLabel(s) { return statusMap[s]?.label || s; }

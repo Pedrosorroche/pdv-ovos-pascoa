@@ -276,7 +276,7 @@ class PedidoController extends Controller
     public function update(Request $request, Pedido $pedido)
     {
         $request->validate([
-            'status'      => 'required|in:pendente,confirmado,entregue,cancelado',
+            'status'      => 'required|in:pendente,confirmado,aguardando_entrega,entregue,cancelado',
             'observacoes' => 'nullable|string',
         ]);
 

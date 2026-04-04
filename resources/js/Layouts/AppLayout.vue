@@ -60,6 +60,11 @@
           </Link>
         </li>
         <li class="nav-item">
+          <Link :href="route('producao.index')" class="nav-link" :class="{ active: isActive('producao.') }">
+            <i class="bi bi-tools"></i> Produção
+          </Link>
+        </li>
+        <li class="nav-item">
           <Link :href="route('pagamentos.index')" class="nav-link" :class="{ active: isActive('pagamentos.') }">
             <i class="bi bi-cash-stack"></i> Pagamentos
           </Link>
@@ -524,6 +529,7 @@ a:hover { color: var(--primary-dark); }
 /* Badges */
 .badge-status-pendente   { background: #fef3c7; color: #92400e; }
 .badge-status-confirmado { background: #dbeafe; color: #1e40af; }
+.badge-status-aguardando { background: #ede9fe; color: #5b21b6; }
 .badge-status-pronto     { background: #e0e7ff; color: #3730a3; }
 .badge-status-entregue   { background: #d1fae5; color: #065f46; }
 .badge-status-cancelado  { background: #fee2e2; color: #991b1b; }

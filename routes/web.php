@@ -7,6 +7,7 @@ use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\EntregaController;
 use App\Http\Controllers\OpcaoOvoController;
+use App\Http\Controllers\ProducaoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('ovos-config', OpcaoOvoController::class)
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameter('ovos-config', 'opcaoOvo');
+
+    Route::get('/producao', [ProducaoController::class, 'index'])->name('producao.index');
+    Route::patch('/producao/item/{item}', [ProducaoController::class, 'toggleItem'])->name('producao.toggle-item');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -22,6 +22,7 @@
                         :class="{ 'is-invalid': form.errors.status }">
                   <option value="pendente">🕐 Pendente</option>
                   <option value="confirmado">✅ Confirmado</option>
+                  <option value="aguardando_entrega">📦 Aguardando Entrega</option>
                   <option value="entregue">🚀 Entregue</option>
                   <option value="cancelado">❌ Cancelado</option>
                 </select>
