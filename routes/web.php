@@ -26,7 +26,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('entregas', EntregaController::class);
 
     Route::resource('ovos-config', OpcaoOvoController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameter('ovos-config', 'opcaoOvo');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
